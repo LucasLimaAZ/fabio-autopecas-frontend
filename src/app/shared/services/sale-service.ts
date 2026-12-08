@@ -4,7 +4,8 @@ import { Observable, map } from 'rxjs';
 import { environment } from '@env/environment';
 
 export interface SaleItemPayload {
-  product_id: number;
+  product_variant_id?: number;
+  product_id?: number;
   quantity: number;
   unit_price?: number | string | null;
 }

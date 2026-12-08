@@ -12,6 +12,8 @@ export interface LowStockProduct {
   minimum_amount: number;
   missing_amount: number;
   sale_price: string;
+  minimum_stock_scope?: 'product' | 'variant';
+  variant?: { id?: number; reference: string; amount: number } | null;
 }
 
 export interface TopSellingProduct {

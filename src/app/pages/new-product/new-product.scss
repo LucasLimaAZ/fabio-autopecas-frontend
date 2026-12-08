@@ -46,6 +46,41 @@ form {
   grid-column: 1 / -1;
 }
 
+.variants-section {
+  border-top: 1px solid #e2e8f0;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+}
+
+.variants-header h3 {
+  color: #172554;
+  margin: 0 0 1rem;
+}
+
+.variant-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+  padding: 1rem;
+}
+
+.variant-card__header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.variant-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.add-variant {
+  width: 100%;
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;
@@ -85,5 +120,9 @@ mat-spinner {
   .actions {
     justify-content: flex-start;
     flex-wrap: wrap;
+  }
+
+  .variant-grid {
+    grid-template-columns: 1fr;
   }
 }

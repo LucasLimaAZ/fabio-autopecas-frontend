@@ -183,4 +183,38 @@ export class Products implements OnInit {
   trackByProductId(_: number, product: Product) {
     return product.id;
   }
+
+  getReferences(product: Product): string {
+    const references = (product.variants ?? [])
+      .map((variant) => variant.reference)
+      .filter((reference) => !!reference);
+    return references.join(', ') || product.ref || '-';
+  }
+
+  getTotalAmount(product: Product): number {
+    if (product.variants?.length) {
+      return product.variants.reduce((total, variant) => total + Number(variant.amount ?? 0), 0);
+    }
+    return Number(product.amount ?? 0);
+  }
+
+  getCostPrice(product: Product): number | null {
+    if (product.variants?.length) {
+      const prices = product.variants
+        .map((variant) => variant.cost_price)
+        .filter((price): price is number => price !== null);
+      return prices.length ? prices[0] : null;
+    }
+    return product.cost_price ?? null;
+  }
+
+  getSalePrice(product: Product): number | null {
+    if (product.variants?.length) {
+      const prices = product.variants
+        .map((variant) => variant.sale_price)
+        .filter((price): price is number => price !== null);
+      return prices.length ? prices[0] : null;
+    }
+    return product.sale_price ?? null;
+  }
 }

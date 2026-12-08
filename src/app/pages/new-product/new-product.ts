@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import {
+  FormArray,
   FormControl,
   FormGroup,
   FormGroupDirective,
@@ -7,6 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -20,6 +22,7 @@ import { CreateProductPayload, ProductService } from '../../shared/services/prod
   selector: 'app-new-product',
   imports: [
     MatButtonModule,
+    MatCheckboxModule,
     MatFormFieldModule,
     MatInputModule,
     MatProgressSpinnerModule,
@@ -32,21 +35,18 @@ import { CreateProductPayload, ProductService } from '../../shared/services/prod
 export class NewProduct implements OnInit {
   readonly productForm = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    ref: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     notes: new FormControl('', { nonNullable: true }),
-    cost_price: new FormControl<number | null>(null, { validators: [Validators.min(0)] }),
-    sale_price: new FormControl<number | null>(null, { validators: [Validators.min(0)] }),
-    amount: new FormControl(0, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(0)],
-    }),
     minimum_amount: new FormControl(0, {
       nonNullable: true,
       validators: [Validators.required, Validators.min(0)],
     }),
+    minimum_stock_by_variant: new FormControl(false, { nonNullable: true }),
     category_id: new FormControl<number | null>(null, {
       validators: [Validators.required, Validators.min(1)],
     }),
+    variants: new FormArray([
+      this.createVariantGroup(),
+    ]),
   });
 
   loading = false;
@@ -101,13 +101,19 @@ export class NewProduct implements OnInit {
     const formValue = this.productForm.getRawValue();
     const product: CreateProductPayload = {
       name: formValue.name,
-      ref: formValue.ref,
       notes: formValue.notes || null,
-      cost_price: formValue.cost_price,
-      sale_price: formValue.sale_price,
-      amount: formValue.amount,
       minimum_amount: formValue.minimum_amount,
+      minimum_stock_scope: formValue.minimum_stock_by_variant ? 'variant' : 'product',
       category_id: formValue.category_id as number,
+      variants: this.variants.controls.map((variant) => {
+        const value = variant.getRawValue();
+        return {
+          reference: value['reference'] as string,
+          amount: value['amount'] as number,
+          cost_price: value['cost_price'] as number | null,
+          sale_price: value['sale_price'] as number | null,
+        };
+      }),
     };
 
     const request$ =
@@ -176,14 +182,18 @@ export class NewProduct implements OnInit {
         next: (product) => {
           this.productForm.reset({
             name: product.name,
-            ref: product.ref,
             notes: product.notes ?? '',
-            cost_price: product.cost_price,
-            sale_price: product.sale_price,
-            amount: product.amount,
             minimum_amount: product.minimum_amount,
+            minimum_stock_by_variant: product.minimum_stock_scope === 'variant',
             category_id: product.category_id,
           });
+          this.variants.clear();
+          for (const variant of product.variants ?? []) {
+            this.variants.push(this.createVariantGroup(variant));
+          }
+          if (this.variants.length === 0) {
+            this.variants.push(this.createVariantGroup());
+          }
         },
         error: () => {
           this.errorMessage = 'Não foi possível carregar o produto para edição.';
@@ -195,20 +205,56 @@ export class NewProduct implements OnInit {
   private resetForm() {
     const initialValues = {
       name: '',
-      ref: '',
       notes: '',
-      cost_price: null,
-      sale_price: null,
-      amount: 0,
       minimum_amount: 0,
+      minimum_stock_by_variant: false,
       category_id: null,
     };
 
     if (this.formDirective) {
       this.formDirective.resetForm(initialValues);
-      return;
+    } else {
+      this.productForm.reset(initialValues);
     }
+    this.variants.clear();
+    this.variants.push(this.createVariantGroup());
+  }
 
-    this.productForm.reset(initialValues);
+  get variants(): FormArray<FormGroup> {
+    return this.productForm.controls.variants;
+  }
+
+  addVariant() {
+    this.variants.push(this.createVariantGroup());
+  }
+
+  removeVariant(index: number) {
+    if (this.variants.length > 1) {
+      this.variants.removeAt(index);
+    }
+  }
+
+  private createVariantGroup(variant?: {
+    reference: string;
+    amount: number;
+    cost_price: number | null;
+    sale_price: number | null;
+  }): FormGroup {
+    return new FormGroup({
+      reference: new FormControl(variant?.reference ?? '', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+      amount: new FormControl(variant?.amount ?? 0, {
+        nonNullable: true,
+        validators: [Validators.required, Validators.min(0)],
+      }),
+      cost_price: new FormControl<number | null>(variant?.cost_price ?? null, {
+        validators: [Validators.min(0)],
+      }),
+      sale_price: new FormControl<number | null>(variant?.sale_price ?? null, {
+        validators: [Validators.min(0)],
+      }),
+    });
   }
 }

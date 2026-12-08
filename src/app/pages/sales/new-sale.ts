@@ -33,6 +33,7 @@ import { CreateSalePayload, SaleService } from '../../shared/services/sale-servi
 
 interface SaleItemRow {
   product_id: number;
+  product_variant_id: number;
   product: Product;
   quantity: number;
   unit_price: number;
@@ -67,6 +68,9 @@ export class NewSale implements OnInit {
   readonly addItemForm = new FormGroup({
     product_id: new FormControl<number | null>(null, {
       validators: [Validators.required, Validators.min(1)],
+    }),
+    product_variant_id: new FormControl<number | null>(null, {
+      validators: [Validators.min(1)],
     }),
     quantity: new FormControl(1, {
       nonNullable: true,
@@ -162,10 +166,28 @@ export class NewSale implements OnInit {
     }
 
     const quantity = Number(this.addItemForm.getRawValue().quantity ?? 1);
-    const unitPrice = Number(selectedProduct.sale_price ?? 0);
+    const selectedVariantId = this.addItemForm.getRawValue().product_variant_id;
+    const selectedVariant =
+      selectedProduct.variants?.find((variant) => variant.id === selectedVariantId) ??
+      (selectedProduct.variants?.length ? undefined : {
+        id: selectedProduct.id,
+        reference: selectedProduct.ref ?? '',
+        amount: selectedProduct.amount ?? 0,
+        cost_price: selectedProduct.cost_price ?? null,
+        sale_price: selectedProduct.sale_price ?? null,
+      });
+
+    if (!selectedVariant) {
+      this.addItemForm.controls.product_variant_id.markAsTouched();
+      this.errorMessage = 'Selecione uma variante do produto.';
+      return;
+    }
+
+    const unitPrice = Number(selectedVariant.sale_price ?? selectedProduct.sale_price ?? 0);
 
     this.saleItems.push({
       product_id: selectedProduct.id,
+      product_variant_id: selectedVariant.id as number,
       product: selectedProduct,
       quantity,
       unit_price: unitPrice,
@@ -173,6 +195,7 @@ export class NewSale implements OnInit {
 
     this.addItemForm.reset({
       product_id: null,
+      product_variant_id: null,
       quantity: 1,
     });
     this.selectedProductId = null;
@@ -188,7 +211,11 @@ export class NewSale implements OnInit {
     }
 
     this.selectedProductId = product.id;
-    this.addItemForm.patchValue({ product_id: product.id });
+    const firstVariantId = product.variants?.[0]?.id ?? null;
+    this.addItemForm.patchValue({
+      product_id: product.id,
+      product_variant_id: firstVariantId,
+    });
     this.productSearchControl.setValue(product.name, { emitEvent: false });
   }
 
@@ -198,6 +225,10 @@ export class NewSale implements OnInit {
     }
 
     return product ? product.name : '';
+  }
+
+  getSelectedProduct(): Product | null {
+    return this.filteredProducts.find((product) => product.id === this.selectedProductId) ?? null;
   }
 
   updateItemQuantity(index: number, value: number) {
@@ -250,7 +281,7 @@ export class NewSale implements OnInit {
       sale_date: this.formatDateValue(formValue.sale_date) || this.getTodayDateString(),
       notes: formValue.notes?.trim() || null,
       items: this.saleItems.map((item) => ({
-        product_id: item.product_id,
+        product_variant_id: item.product_variant_id,
         quantity: item.quantity,
         unit_price: item.unit_price,
       })),

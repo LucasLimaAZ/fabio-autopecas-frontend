@@ -59,18 +59,18 @@
             @for (product of products; track trackByProductId($index, product)) {
               <tr>
                 <td>{{ product.name }}</td>
-                <td>{{ product.ref }}</td>
+                <td>{{ getReferences(product) }}</td>
                 <td>{{ product.category_id }}</td>
                 <td>
-                  <span [class.stock--low]="product.amount <= product.minimum_amount">
-                    {{ product.amount }}
+                  <span [class.stock--low]="getTotalAmount(product) <= product.minimum_amount">
+                    {{ getTotalAmount(product) }}
                   </span>
                 </td>
                 <td>
-                  {{ product.cost_price === null ? '-' : (product.cost_price | currency: 'BRL') }}
+                  {{ getCostPrice(product) === null ? '-' : (getCostPrice(product) | currency: 'BRL') }}
                 </td>
                 <td>
-                  {{ product.sale_price === null ? '-' : (product.sale_price | currency: 'BRL') }}
+                  {{ getSalePrice(product) === null ? '-' : (getSalePrice(product) | currency: 'BRL') }}
                 </td>
                 <td class="action-cell">
                   <button matButton="outlined" type="button" (click)="goToEditProduct(product)">

@@ -19,38 +19,19 @@
         }
       </mat-form-field>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Referência</mat-label>
-        <input matInput formControlName="ref" />
-        @if (productForm.controls.ref.hasError('required') && productForm.controls.ref.touched) {
-          <mat-error>Informe a referência.</mat-error>
-        }
-      </mat-form-field>
-
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Observações</mat-label>
         <textarea matInput formControlName="notes" rows="3"></textarea>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Preço de custo</mat-label>
-        <input matInput formControlName="cost_price" type="number" min="0" step="0.01" />
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Preço de venda</mat-label>
-        <input matInput formControlName="sale_price" type="number" min="0" step="0.01" />
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Quantidade</mat-label>
-        <input matInput formControlName="amount" type="number" min="0" step="1" />
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
         <mat-label>Quantidade mínima</mat-label>
         <input matInput formControlName="minimum_amount" type="number" min="0" step="1" />
       </mat-form-field>
+
+      <mat-checkbox formControlName="minimum_stock_by_variant">
+        Aplicar quantidade mínima por variante
+      </mat-checkbox>
 
       <mat-form-field appearance="outline">
         <mat-label>Categoria</mat-label>
@@ -67,6 +48,59 @@
         }
       </mat-form-field>
     </div>
+
+    <section class="variants-section" formArrayName="variants">
+      <div class="variants-header">
+        <div>
+          <p class="eyebrow">Marcas / variantes</p>
+          <h3>Variantes do produto</h3>
+        </div>
+      </div>
+
+      @for (variant of variants.controls; track $index; let index = $index) {
+        <div class="variant-card" [formGroupName]="index">
+          <div class="variant-card__header">
+            <strong>Variante {{ index + 1 }}</strong>
+            @if (variants.length > 1) {
+              <button matButton="outlined" type="button" (click)="removeVariant(index)">
+                Remover
+              </button>
+            }
+          </div>
+
+          <div class="variant-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Referência / marca</mat-label>
+              <input matInput formControlName="reference" />
+              @if (
+                variant.get('reference')?.hasError('required') && variant.get('reference')?.touched
+              ) {
+                <mat-error>Informe a referência da variante.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Quantidade</mat-label>
+              <input matInput formControlName="amount" type="number" min="0" step="1" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Preço de custo</mat-label>
+              <input matInput formControlName="cost_price" type="number" min="0" step="0.01" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Preço de venda</mat-label>
+              <input matInput formControlName="sale_price" type="number" min="0" step="0.01" />
+            </mat-form-field>
+          </div>
+        </div>
+      }
+
+      <button class="add-variant" matButton="outlined" type="button" (click)="addVariant()">
+        + Adicionar variante
+      </button>
+    </section>
 
     @if (errorMessage) {
       <p class="message message--error" role="alert">{{ errorMessage }}</p>

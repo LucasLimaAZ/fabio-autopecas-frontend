@@ -44,6 +44,19 @@
         </mat-autocomplete>
       </mat-form-field>
 
+      @if (selectedProductId) {
+        <mat-form-field appearance="outline" class="variant-field">
+          <mat-label>Variante / marca</mat-label>
+          <mat-select formControlName="product_variant_id">
+            @for (variant of getSelectedProduct()?.variants ?? []; track variant.id) {
+              <mat-option [value]="variant.id">
+                {{ variant.reference }}{{ variant.amount !== null ? ' - Estoque: ' + variant.amount : '' }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+
       <mat-form-field appearance="outline">
         <mat-label>Quantidade</mat-label>
         <input matInput formControlName="quantity" type="number" min="1" step="1" />
@@ -73,7 +86,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (item of saleItems; track item.product.id; let index = $index) {
+            @for (item of saleItems; track item.product_variant_id; let index = $index) {
               <tr>
                 <td>{{ item.product.name }}</td>
                 <td>

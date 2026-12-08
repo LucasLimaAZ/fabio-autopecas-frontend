@@ -63,9 +63,9 @@
                 </tr>
               </thead>
               <tbody>
-                @for (item of sale.items; track item.product_id) {
+                @for (item of sale.items; track item.product_variant_id) {
                   <tr>
-                    <td>#{{ item.product_id }}</td>
+                    <td>#{{ item.product_variant_id }}</td>
                     <td>{{ item.quantity }}</td>
                     <td>{{ item.unit_price | currency: 'BRL' }}</td>
                     <td>{{ getItemSubtotal(item) | currency: 'BRL' }}</td>

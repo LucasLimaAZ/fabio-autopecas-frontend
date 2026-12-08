@@ -3,19 +3,42 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
 
-export interface CreateProductPayload {
-  name: string;
-  ref: string;
-  notes: string | null;
+export interface ProductVariant {
+  id?: number;
+  product_id?: number;
+  reference: string;
+  amount: number;
   cost_price: number | null;
   sale_price: number | null;
-  amount: number;
-  minimum_amount: number;
-  category_id: number;
 }
 
-export interface Product extends CreateProductPayload {
+export interface CreateProductPayload {
+  name: string;
+  notes: string | null;
+  minimum_amount: number;
+  minimum_stock_scope?: 'product' | 'variant';
+  category_id: number;
+  variants?: ProductVariant[];
+  // Compatibilidade temporária com chamadas legadas.
+  ref?: string;
+  cost_price?: number | null;
+  sale_price?: number | null;
+  amount?: number;
+}
+
+export interface Product {
   id: number;
+  name: string;
+  notes: string | null;
+  minimum_amount: number;
+  minimum_stock_scope?: 'product' | 'variant';
+  category_id: number;
+  variants?: ProductVariant[];
+  // Campos legados mantidos apenas para compatibilidade de respostas antigas.
+  ref?: string;
+  cost_price?: number | null;
+  sale_price?: number | null;
+  amount?: number;
   status?: 'active' | 'archived';
   createdAt: string;
   updatedAt: string;

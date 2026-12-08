@@ -65,13 +65,16 @@ describe('NewProduct', () => {
     fixture.detectChanges();
     component.productForm.setValue({
       name: 'Produto',
-      ref: 'REF-1',
       notes: '',
-      cost_price: null,
-      sale_price: null,
-      amount: 0,
       minimum_amount: 0,
+      minimum_stock_by_variant: false,
       category_id: 1,
+      variants: [{
+        reference: 'REF-1',
+        amount: 0,
+        cost_price: null,
+        sale_price: null,
+      }],
     });
 
     const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
